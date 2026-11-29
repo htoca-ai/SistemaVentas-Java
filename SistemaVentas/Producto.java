@@ -1,42 +1,60 @@
 package SistemaVentas;
 
 public class Producto {
-    private int id;
-    private String referencia;
+    private String codigo;
     private String nombre;
-    private double precio;
-    private int stock;
+    private String marca;
+    private String categoria;
     private String especificaciones;
-    private String imagenPath;
+    private double precio;
+    private int descuento; // Porcentaje 0 - 100
+    private int stock;
+    private String rutaImagen;
 
-    // Constructor de 6 parámetros (compatibilidad con Proyecto.java y VentanaAdmin.java)
-    public Producto(int id, String referencia, String nombre, double precio, int stock, String especificaciones) {
-        this(id, referencia, nombre, precio, stock, especificaciones, "imagenes/sin_foto.png");
-    }
-
-    // Constructor de 7 parámetros (para productos con ruta de imagen específica)
-    public Producto(int id, String referencia, String nombre, double precio, int stock, String especificaciones, String imagenPath) {
-        this.id = id;
-        this.referencia = referencia;
+    // Constructor completo (Tecnología estilo Alkomprar)
+    public Producto(String codigo, String nombre, String marca, String categoria,
+                    String especificaciones, double precio, int descuento, int stock, String rutaImagen) {
+        this.codigo = codigo;
         this.nombre = nombre;
-        this.precio = precio;
-        this.stock = stock;
+        this.marca = marca;
+        this.categoria = categoria;
         this.especificaciones = especificaciones;
-        this.imagenPath = imagenPath;
+        this.precio = precio;
+        this.descuento = descuento;
+        this.stock = stock;
+        this.rutaImagen = rutaImagen;
     }
 
-    public int getId() { return id; }
-    public String getReferencia() { return referencia; }
+    // Constructor sobrecargado por compatibilidad básica
+    public Producto(String codigo, String nombre, double precio, int stock) {
+        this(codigo, nombre, "Genérica", "Accesorios", "Estándar", precio, 0, stock, "/imagenes/default.png");
+    }
+
+    public double getPrecioFinal() {
+        if (descuento > 0 && descuento <= 100) {
+            return precio - (precio * descuento / 100.0);
+        }
+        return precio;
+    }
+
+    // Getters y Setters
+    public String getCodigo() { return codigo; }
     public String getNombre() { return nombre; }
+    public void setNombre(String nombre) { this.nombre = nombre; }
+    public String getMarca() { return marca; }
+    public String getCategoria() { return categoria; }
+    public String getEspecificaciones() { return especificaciones; }
     public double getPrecio() { return precio; }
     public void setPrecio(double precio) { this.precio = precio; }
+    public int getDescuento() { return descuento; }
+    public void setDescuento(int descuento) { this.descuento = descuento; }
     public int getStock() { return stock; }
     public void setStock(int stock) { this.stock = stock; }
-    public String getEspecificaciones() { return especificaciones; }
-    public String getImagenPath() { return imagenPath; }
-    public void setImagenPath(String imagenPath) { this.imagenPath = imagenPath; }
+    public String getRutaImagen() { return rutaImagen; }
+    public void setRutaImagen(String rutaImagen) { this.rutaImagen = rutaImagen; }
 
-    public String toArchivo() {
-        return id + ";" + referencia + ";" + nombre + ";" + precio + ";" + stock + ";" + especificaciones;
+    public String toArchivoString() {
+        return codigo + ";" + nombre + ";" + marca + ";" + categoria + ";" +
+               especificaciones + ";" + precio + ";" + descuento + ";" + stock + ";" + rutaImagen;
     }
 }

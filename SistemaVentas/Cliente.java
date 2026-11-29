@@ -1,23 +1,20 @@
 package SistemaVentas;
 
 public class Cliente extends Persona {
-    private String contrasena;
-    private String correo;
     private String direccion;
+    private String telefono;
 
-    public Cliente(String nombre, String documento, String contrasena, String correo, String direccion) {
-        super(nombre, documento);
-        this.contrasena = contrasena;
-        this.correo = correo;
+    public Cliente(String id, String nombre, String correo, String direccion, String telefono) {
+        super(id, nombre, correo);
         this.direccion = direccion;
+        this.telefono = telefono;
     }
 
-    public String getContrasena() { return contrasena; }
-    public String getCorreo() { return correo; }
     public String getDireccion() { return direccion; }
+    public String getTelefono() { return telefono; }
 
     @Override
-    public void mostrarInformacion() {
-        System.out.println("Cliente: " + getNombre() + " | Doc: " + getDocumento());
+    public String obtenerRol() {
+        return "CLIENTE";
     }
 }

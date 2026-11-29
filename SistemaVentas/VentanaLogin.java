@@ -1,103 +1,55 @@
 package SistemaVentas;
 
-import java.awt.Color;
-import java.awt.Font;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
-import javax.swing.JButton;
-import javax.swing.JFrame;
-import javax.swing.JLabel;
-import javax.swing.JOptionPane;
-import javax.swing.JPanel;
-import javax.swing.JPasswordField;
-import javax.swing.JTextField;
+import java.awt.*;
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
 
-public class VentanaLogin extends JFrame implements ActionListener {
+public class VentanaLogin extends JDialog {
+    private JTextField txtUsuario;
+    private JPasswordField txtClave;
+    private Administrador adminDefecto;
 
-    private JPanel panel;
-    private JTextField campoUsuario;
-    private JPasswordField campoClave;
-    private JButton btnIngresar;
+    public VentanaLogin(VentanaTienda padre, Inventario inventario) {
+        super(padre, "Acceso Administrativo - ALKOTECH", true);
+        this.adminDefecto = new Administrador("ADM-01", "Administrador Principal", "admin@alkotech.com", "admin", "1234");
 
-    private Inventario inventario;
-    private Administrador admin;
-    private Cliente cliente;
+        setSize(360, 220);
+        setLocationRelativeTo(padre);
+        setLayout(new BorderLayout(10, 10));
 
-    public VentanaLogin(Inventario inventario, Administrador admin, Cliente cliente) {
-        this.inventario = inventario;
-        this.admin = admin;
-        this.cliente = cliente;
+        JPanel panelCampos = new JPanel(new GridLayout(2, 2, 10, 10));
+        panelCampos.setBorder(new EmptyBorder(20, 20, 10, 20));
+        txtUsuario = new JTextField();
+        txtClave = new JPasswordField();
 
-        setTitle("Acceso al Sistema - Ventas e Inventario");
-        setSize(400, 350);
-        setLocationRelativeTo(null);
-        setDefaultCloseOperation(EXIT_ON_CLOSE);
-        setResizable(false);
+        panelCampos.add(new JLabel("Usuario:")); panelCampos.add(txtUsuario);
+        panelCampos.add(new JLabel("Contraseña:")); panelCampos.add(txtClave);
+        add(panelCampos, BorderLayout.CENTER);
 
-        iniciarComponentes();
-    }
-
-    private void iniciarComponentes() {
-        panel = new JPanel();
-        panel.setLayout(null);
-        panel.setBackground(new Color(240, 240, 245));
-        getContentPane().add(panel);
-
-        JLabel lblTitulo = new JLabel("INICIAR SESIÓN");
-        lblTitulo.setBounds(100, 20, 200, 30);
-        lblTitulo.setFont(new Font("Arial", Font.BOLD, 20));
-        lblTitulo.setForeground(new Color(40, 40, 90));
-        panel.add(lblTitulo);
-
-        JLabel lblUsuario = new JLabel("Documento / ID:");
-        lblUsuario.setBounds(50, 80, 150, 25);
-        lblUsuario.setFont(new Font("Arial", Font.PLAIN, 14));
-        panel.add(lblUsuario);
-
-        campoUsuario = new JTextField();
-        campoUsuario.setBounds(50, 110, 280, 30);
-        panel.add(campoUsuario);
-
-        JLabel lblClave = new JLabel("Contraseña:");
-        lblClave.setBounds(50, 150, 150, 25);
-        lblClave.setFont(new Font("Arial", Font.PLAIN, 14));
-        panel.add(lblClave);
-
-        campoClave = new JPasswordField();
-        campoClave.setBounds(50, 180, 280, 30);
-        panel.add(campoClave);
-
-        btnIngresar = new JButton("Ingresar");
-        btnIngresar.setBounds(120, 230, 140, 40);
-        btnIngresar.setFont(new Font("Arial", Font.BOLD, 14));
-        btnIngresar.setBackground(new Color(70, 130, 180));
+        JButton btnIngresar = new JButton("Ingresar al Panel");
+        btnIngresar.setBackground(new Color(17, 17, 17));
         btnIngresar.setForeground(Color.WHITE);
-        btnIngresar.addActionListener(this);
-        panel.add(btnIngresar);
-    }
+        btnIngresar.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        btnIngresar.setOpaque(true);
+        btnIngresar.setBorderPainted(false);
+        btnIngresar.setFocusPainted(false);
+        btnIngresar.setPreferredSize(new Dimension(170, 35));
+        btnIngresar.setCursor(new Cursor(Cursor.HAND_CURSOR));
 
-    @Override
-    public void actionPerformed(ActionEvent e) {
-        if (e.getSource() == btnIngresar) {
-            String doc = campoUsuario.getText().trim();
-            String pass = new String(campoClave.getPassword()).trim();
-
-            if (doc.isEmpty() || pass.isEmpty()) {
-                JOptionPane.showMessageDialog(this, "Por favor, complete todos los campos.", "Advertencia", JOptionPane.WARNING_MESSAGE);
-                return;
-            }
-
-            if (admin.getDocumento().equals(doc) && admin.validarClave(pass)) {
-                JOptionPane.showMessageDialog(this, "¡Bienvenido Administrador: " + admin.getNombre() + "!");
-                new VentanaAdmin(admin, inventario).setVisible(true);
+        btnIngresar.addActionListener(e -> {
+            String user = txtUsuario.getText().trim();
+            String pass = new String(txtClave.getPassword());
+            if (adminDefecto.autenticar(user, pass)) {
                 dispose();
-            } else if (cliente.getDocumento().equals(doc) && cliente.validarClave(pass)) {
-                JOptionPane.showMessageDialog(this, "¡Bienvenido Cliente: " + cliente.getNombre() + "!");
-                new VentanaCliente(cliente, inventario, admin).setVisible(true);
-                dispose();
+                new VentanaAdmin(padre, inventario).setVisible(true);
             } else {
-                JOptionPane.showMessageDialog(this, "Credenciales incorrectas.", "Error", JOptionPane.ERROR_MESSAGE);
+                JOptionPane.showMessageDialog(this, "Credenciales incorrectas (Prueba: admin / 1234)");
             }
-        }
+        });
+
+        JPanel panelSur = new JPanel();
+        panelSur.setBorder(new EmptyBorder(0, 0, 12, 0));
+        panelSur.add(btnIngresar);
+        add(panelSur, BorderLayout.SOUTH);
     }
 }

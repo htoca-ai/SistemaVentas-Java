@@ -2,45 +2,39 @@ package SistemaVentas;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.Map;
 
 public class Venta {
-    private String cliente;
-    private String referencia;
-    private String producto;
-    private int cantidad;
-    private double total;
-    private String fechaHora;
+    private String idFactura;
+    private LocalDateTime fechaHora;
+    private Cliente cliente;
+    private String metodoPago;
+    private Map<Producto, Integer> items;
+    private double totalPagado;
 
-    private static final DateTimeFormatter FORMATO_FECHA = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
-
-    // Constructor para una NUEVA venta (genera la fecha y hora actual automáticamente)
-    public Venta(String cliente, String referencia, String producto, int cantidad, double total) {
+    public Venta(String idFactura, Cliente cliente, String metodoPago, Map<Producto, Integer> items, double totalPagado) {
+        this.idFactura = idFactura;
+        this.fechaHora = LocalDateTime.now();
         this.cliente = cliente;
-        this.referencia = referencia;
-        this.producto = producto;
-        this.cantidad = cantidad;
-        this.total = total;
-        this.fechaHora = LocalDateTime.now().format(FORMATO_FECHA);
+        this.metodoPago = metodoPago;
+        this.items = items;
+        this.totalPagado = totalPagado;
     }
 
-    // Constructor para cargar ventas EXISTENTES desde el archivo de texto
-    public Venta(String cliente, String referencia, String producto, int cantidad, double total, String fechaHora) {
-        this.cliente = cliente;
-        this.referencia = referencia;
-        this.producto = producto;
-        this.cantidad = cantidad;
-        this.total = total;
-        this.fechaHora = fechaHora;
-    }
+    public String generarResumenRegistro() {
+        DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+        StringBuilder sb = new StringBuilder();
+        sb.append(idFactura).append(" | ")
+          .append(fechaHora.format(fmt)).append(" | ")
+          .append("Cliente: ").append(cliente.getNombre()).append(" (").append(cliente.getId()).append(") | ")
+          .append("Pago: ").append(metodoPago).append(" | ")
+          .append("Total: $").append(String.format("%,.0f", totalPagado)).append(" | ")
+          .append("Productos: ");
 
-    public String getCliente() { return cliente; }
-    public String getReferencia() { return referencia; }
-    public String getProducto() { return producto; }
-    public int getCantidad() { return cantidad; }
-    public double getTotal() { return total; }
-    public String getFechaHora() { return fechaHora; }
-
-    public String toArchivo() {
-        return cliente + ";" + referencia + ";" + producto + ";" + cantidad + ";" + total + ";" + fechaHora;
+        for (Map.Entry<Producto, Integer> entry : items.entrySet()) {
+            sb.append(entry.getKey().getNombre())
+              .append(" (x").append(entry.getValue()).append("), ");
+        }
+        return sb.toString();
     }
 }

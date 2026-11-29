@@ -1,24 +1,21 @@
 package SistemaVentas;
 
-
 public class Administrador extends Persona {
-    private String contrasena;
+    private String usuario;
+    private String clave;
 
-    public Administrador(String nombre, String documento, String contrasena) {
-        super(nombre, documento);
-        this.contrasena = contrasena;
+    public Administrador(String id, String nombre, String correo, String usuario, String clave) {
+        super(id, nombre, correo);
+        this.usuario = usuario;
+        this.clave = clave;
     }
 
-    public String getContrasena() {
-        return contrasena;
-    }
-
-    public void setContrasena(String contrasena) {
-        this.contrasena = contrasena;
+    public boolean autenticar(String user, String pass) {
+        return this.usuario.equals(user) && this.clave.equals(pass);
     }
 
     @Override
-    public void mostrarInformacion() {
-        System.out.println("Administrador: " + getNombre() + " | Doc: " + getDocumento());
+    public String obtenerRol() {
+        return "ADMINISTRADOR";
     }
 }

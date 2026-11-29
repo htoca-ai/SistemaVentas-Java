@@ -1,163 +1,154 @@
 package SistemaVentas;
 
-import java.awt.Color;
-import java.awt.Font;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
-import javax.swing.DefaultListModel;
-import javax.swing.JButton;
-import javax.swing.JFrame;
-import javax.swing.JLabel;
-import javax.swing.JList;
-import javax.swing.JOptionPane;
-import javax.swing.JPanel;
-import javax.swing.JScrollPane;
-import javax.swing.JTextField;
-import javax.swing.SwingUtilities;
+import java.awt.*;
+import java.util.Map;
+import java.util.UUID;
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+import javax.swing.table.DefaultTableModel;
 
-public class VentanaCliente extends JFrame implements ActionListener {
-
-    private JPanel panel;
-    private JList<String> listaProductosUI;
-    private DefaultListModel<String> modeloLista;
-    private JScrollPane scrollLista;
-    private JTextField campoCantidad;
-    private JButton btnComprar, btnCerrarSesion;
-
+public class VentanaCliente extends JDialog {
+    private VentanaTienda ventanaPadre;
     private Inventario inventario;
-    private Cliente cliente;
-    private Administrador admin;
+    private Map<Producto, Integer> carrito;
+    private DefaultTableModel modeloTabla;
+    private JLabel lblTotal;
+    private JTextField txtNombre, txtDocumento, txtCorreo, txtDireccion, txtTelefono;
+    private JComboBox<String> cmbMetodoPago;
 
-    public VentanaCliente(Cliente cliente, Inventario inventario, Administrador admin) {
-        this.cliente = cliente;
+    public VentanaCliente(VentanaTienda padre, Inventario inventario, Map<Producto, Integer> carrito) {
+        super(padre, "Finalizar Compra - Carrito de Compras", true);
+        this.ventanaPadre = padre;
         this.inventario = inventario;
-        this.admin = admin;
+        this.carrito = carrito;
 
-        setTitle("Tienda en Línea - Catálogo de Clientes");
-        setSize(650, 480);
-        setLocationRelativeTo(null);
-        setDefaultCloseOperation(EXIT_ON_CLOSE);
-        setResizable(false);
+        setSize(750, 520);
+        setLocationRelativeTo(padre);
+        setLayout(new BorderLayout(10, 10));
 
-        iniciarComponentes();
-        cargarProductos();
+        construirTablaCarrito();
+        construirFormularioCliente();
+        cargarDatosCarrito();
     }
 
-    private void iniciarComponentes() {
-        panel = new JPanel();
-        panel.setLayout(null);
-        panel.setBackground(new Color(245, 247, 250));
-        getContentPane().add(panel);
-
-        JLabel lblBienvenida = new JLabel("¡Bienvenido, " + cliente.getNombre() + "!");
-        lblBienvenida.setBounds(30, 20, 400, 30);
-        lblBienvenida.setFont(new Font("Arial", Font.BOLD, 18));
-        lblBienvenida.setForeground(new Color(40, 70, 120));
-        panel.add(lblBienvenida);
-
-        JLabel lblSubtitulo = new JLabel("Catálogo de Productos Disponibles:");
-        lblSubtitulo.setBounds(30, 60, 300, 20);
-        lblSubtitulo.setFont(new Font("Arial", Font.PLAIN, 14));
-        panel.add(lblSubtitulo);
-
-        modeloLista = new DefaultListModel<>();
-        listaProductosUI = new JList<>(modeloLista);
-
-        scrollLista = new JScrollPane(listaProductosUI);
-        scrollLista.setBounds(30, 90, 575, 200);
-        panel.add(scrollLista);
-
-        JLabel lblCantidad = new JLabel("Cantidad a comprar:");
-        lblCantidad.setBounds(30, 315, 140, 25);
-        lblCantidad.setFont(new Font("Arial", Font.PLAIN, 13));
-        panel.add(lblCantidad);
-
-        campoCantidad = new JTextField("1");
-        campoCantidad.setBounds(170, 315, 60, 25);
-        panel.add(campoCantidad);
-
-        btnComprar = new JButton("Realizar Compra");
-        btnComprar.setBounds(250, 315, 160, 25);
-        btnComprar.setBackground(new Color(40, 167, 69));
-        btnComprar.setForeground(Color.WHITE);
-        btnComprar.setFont(new Font("Arial", Font.BOLD, 12));
-        btnComprar.addActionListener(this);
-        panel.add(btnComprar);
-
-        btnCerrarSesion = new JButton("Cerrar Sesión");
-        btnCerrarSesion.setBounds(240, 380, 150, 35);
-        btnCerrarSesion.setBackground(new Color(178, 34, 34));
-        btnCerrarSesion.setForeground(Color.WHITE);
-        btnCerrarSesion.setFont(new Font("Arial", Font.BOLD, 13));
-        btnCerrarSesion.addActionListener(this);
-        panel.add(btnCerrarSesion);
+    private void estilizarBoton(JButton boton, Color fondo, Color texto) {
+        boton.setBackground(fondo);
+        boton.setForeground(texto);
+        boton.setOpaque(true);
+        boton.setBorderPainted(false);
+        boton.setFocusPainted(false);
+        boton.setCursor(new Cursor(Cursor.HAND_CURSOR));
     }
 
-    public void cargarProductos() {
-        modeloLista.clear();
-        for (Producto p : inventario.getProductos()) {
-            String item = "[" + p.getReferencia() + "] " + p.getNombre() +
-                          " | $" + String.format("%,.0f", p.getPrecio()) + " COP" +
-                          " | Stock: " + p.getStock() + " uds" +
-                          " | (" + p.getEspecificaciones() + ")";
-            modeloLista.addElement(item);
-        }
-        listaProductosUI.revalidate();
-        listaProductosUI.repaint();
+    private void construirTablaCarrito() {
+        String[] columnas = {"Producto", "Precio Unit.", "Cant.", "Subtotal"};
+        modeloTabla = new DefaultTableModel(columnas, 0) {
+            @Override
+            public boolean isCellEditable(int row, int column) { return false; }
+        };
+        JTable tabla = new JTable(modeloTabla);
+        tabla.setRowHeight(25);
+        add(new JScrollPane(tabla), BorderLayout.CENTER);
     }
 
-    @Override
-    public void actionPerformed(ActionEvent e) {
-        if (e.getSource() == btnComprar) {
-            int indice = listaProductosUI.getSelectedIndex();
-            
-            if (indice < 0) {
-                JOptionPane.showMessageDialog(this, "Por favor, haga clic sobre un producto de la lista para seleccionarlo.", "Advertencia", JOptionPane.WARNING_MESSAGE);
-                return;
-            }
+    private void construirFormularioCliente() {
+        JPanel panelSur = new JPanel(new BorderLayout(10, 10));
+        panelSur.setBorder(new EmptyBorder(10, 15, 15, 15));
 
-            try {
-                int cantidad = Integer.parseInt(campoCantidad.getText().trim());
-                Producto prod = inventario.getProductos().get(indice);
+        lblTotal = new JLabel("Total a Pagar (IVA incluido): $0", SwingConstants.RIGHT);
+        lblTotal.setFont(new Font("Segoe UI", Font.BOLD, 18));
+        lblTotal.setForeground(new Color(225, 0, 0));
+        panelSur.add(lblTotal, BorderLayout.NORTH);
 
-                if (cantidad <= 0) {
-                    JOptionPane.showMessageDialog(this, "Ingrese una cantidad mayor a cero.", "Advertencia", JOptionPane.WARNING_MESSAGE);
-                    return;
-                }
+        JPanel form = new JPanel(new GridLayout(3, 4, 8, 8));
+        txtNombre = new JTextField();
+        txtDocumento = new JTextField();
+        txtCorreo = new JTextField();
+        txtDireccion = new JTextField();
+        txtTelefono = new JTextField();
+        cmbMetodoPago = new JComboBox<>(new String[]{"Tarjeta Crédito / Débito", "PSE / Nequi", "Efectivo Contraentrega"});
 
-                if (cantidad > prod.getStock()) {
-                    JOptionPane.showMessageDialog(this, "Stock insuficiente. Disponibles: " + prod.getStock(), "Error de Stock", JOptionPane.ERROR_MESSAGE);
-                } else {
-                    double total = prod.getPrecio() * cantidad;
-                    
-                    prod.setStock(prod.getStock() - cantidad);
-                    
-                    Venta venta = new Venta(cliente.getNombre(), prod.getReferencia(), prod.getNombre(), cantidad, total);
-                    inventario.registrarVenta(venta);
-                    
-                    SwingUtilities.invokeLater(() -> {
-                        cargarProductos();
-                        if (indice < modeloLista.getSize()) {
-                            listaProductosUI.setSelectedIndex(indice);
-                        }
-                    });
+        form.add(new JLabel("Nombre Completo:")); form.add(txtNombre);
+        form.add(new JLabel("Cédula / NIT:"));     form.add(txtDocumento);
+        form.add(new JLabel("Correo:"));           form.add(txtCorreo);
+        form.add(new JLabel("Teléfono:"));         form.add(txtTelefono);
+        form.add(new JLabel("Dirección Envío:"));  form.add(txtDireccion);
+        form.add(new JLabel("Método de Pago:"));   form.add(cmbMetodoPago);
+        panelSur.add(form, BorderLayout.CENTER);
 
-                    String resumen = "--- FACTURA DE COMPRA ---\n" +
-                                     "Fecha/Hora: " + venta.getFechaHora() + "\n" +
-                                     "Cliente: " + cliente.getNombre() + "\n" +
-                                     "Referencia: " + prod.getReferencia() + "\n" +
-                                     "Producto: " + prod.getNombre() + "\n" +
-                                     "Cantidad: " + cantidad + "\n" +
-                                     "Total a Pagar: $" + String.format("%,.0f", total) + " COP";
-                    
-                    JOptionPane.showMessageDialog(this, resumen, "Compra Exitosa", JOptionPane.INFORMATION_MESSAGE);
-                }
-            } catch (NumberFormatException ex) {
-                JOptionPane.showMessageDialog(this, "Ingrese una cantidad entera válida.", "Error", JOptionPane.ERROR_MESSAGE);
-            }
-        } else if (e.getSource() == btnCerrarSesion) {
-            new VentanaLogin(inventario, admin, cliente).setVisible(true);
+        JPanel botones = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 5));
+
+        JButton btnVaciar = new JButton("Vaciar Carrito");
+        btnVaciar.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        btnVaciar.setPreferredSize(new Dimension(140, 35));
+        estilizarBoton(btnVaciar, new Color(100, 100, 100), Color.WHITE);
+        btnVaciar.addActionListener(e -> {
+            carrito.clear();
+            ventanaPadre.actualizarContadorCarrito();
             dispose();
+        });
+
+        JButton btnConfirmar = new JButton("Confirmar y Pagar");
+        btnConfirmar.setFont(new Font("Segoe UI", Font.BOLD, 14));
+        btnConfirmar.setPreferredSize(new Dimension(180, 35));
+        estilizarBoton(btnConfirmar, new Color(0, 150, 36), Color.WHITE);
+        btnConfirmar.addActionListener(e -> procesarCompra());
+
+        botones.add(btnVaciar);
+        botones.add(btnConfirmar);
+        panelSur.add(botones, BorderLayout.SOUTH);
+
+        add(panelSur, BorderLayout.SOUTH);
+    }
+
+    private void cargarDatosCarrito() {
+        modeloTabla.setRowCount(0);
+        double total = 0;
+        for (Map.Entry<Producto, Integer> entry : carrito.entrySet()) {
+            Producto p = entry.getKey();
+            int cant = entry.getValue();
+            double sub = p.getPrecioFinal() * cant;
+            total += sub;
+            modeloTabla.addRow(new Object[]{
+                p.getNombre(),
+                "$" + String.format("%,.0f", p.getPrecioFinal()),
+                cant,
+                "$" + String.format("%,.0f", sub)
+            });
         }
+        lblTotal.setText("Total a Pagar (IVA incluido): $" + String.format("%,.0f", total));
+    }
+
+    private void procesarCompra() {
+        if (txtNombre.getText().trim().isEmpty() || txtDocumento.getText().trim().isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Por favor ingresa tu nombre y documento.");
+            return;
+        }
+
+        double total = 0;
+        for (Map.Entry<Producto, Integer> entry : carrito.entrySet()) {
+            Producto p = entry.getKey();
+            int cant = entry.getValue();
+            p.setStock(p.getStock() - cant);
+            total += p.getPrecioFinal() * cant;
+        }
+
+        Cliente cliente = new Cliente(
+            txtDocumento.getText().trim(),
+            txtNombre.getText().trim(),
+            txtCorreo.getText().trim(),
+            txtDireccion.getText().trim(),
+            txtTelefono.getText().trim()
+        );
+
+        String idFactura = "FAC-" + UUID.randomUUID().toString().substring(0, 6).toUpperCase();
+        Venta venta = new Venta(idFactura, cliente, (String) cmbMetodoPago.getSelectedItem(), carrito, total);
+        inventario.registrarVenta(venta);
+
+        JOptionPane.showMessageDialog(this, "¡Compra exitosa!\nFactura: " + idFactura + "\nGracias por comprar en ALKOTECH.");
+        carrito.clear();
+        ventanaPadre.actualizarContadorCarrito();
+        ventanaPadre.refrescarCatalogo();
+        dispose();
     }
 }
