@@ -1,0 +1,5 @@
+TEC-01;Portátil Gamer ASUS TUF F15;ASUS;Computadores;Intel Core i7 • 16GB RAM • 512GB SSD • RTX 4050;4200000.0;15;8;/imagenes/laptop.png
+TEC-02;Celular Samsung Galaxy S24 Ultra 256GB;Samsung;Celulares;Pantalla 6.8" AMOLED • Cámara 200MP • S-Pen incluido;5100000.0;10;12;/imagenes/celular.png
+TEC-03;Audífonos Diadema Sony WH-1000XM5;Sony;Audio;Cancelación de ruido activa • Batería 30h • Bluetooth 5.2;1350000.0;20;15;/imagenes/audifonos.png
+TEC-04;Monitor Gamer Curvo LG UltraGear 27";LG;Computadores;Resolución QHD • 165Hz • Tiempo respuesta 1ms • FreeSync;1190000.0;0;6;/imagenes/monitor.png
+TEC-05;Teclado Mecánico Inalámbrico Logitech G Pro;Logitech;Accesorios;Switches Tactile • Iluminación RGB Lightsync • Compacto;580000.0;12;20;/imagenes/teclado.png

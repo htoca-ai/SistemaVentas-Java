@@ -21,13 +21,11 @@ public class VentanaAdmin extends JDialog {
         setLocationRelativeTo(padre);
         setLayout(new BorderLayout(10, 10));
 
-        // Tabla superior
         String[] cols = {"Código", "Producto", "Marca", "Categoría", "Precio", "Desc %", "Stock", "Imagen"};
         modelo = new DefaultTableModel(cols, 0);
         JTable tabla = new JTable(modelo);
         add(new JScrollPane(tabla), BorderLayout.CENTER);
 
-        // Formulario inferior para agregar nuevos productos tecnológicos
         JPanel panelForm = new JPanel(new GridLayout(3, 6, 8, 8));
         panelForm.setBorder(new EmptyBorder(10, 15, 10, 15));
 
@@ -48,14 +46,14 @@ public class VentanaAdmin extends JDialog {
         });
         cmbImagen.setEditable(true);
 
-        panelForm.add(new JLabel("Código:"));      panelForm.add(txtCod);
-        panelForm.add(new JLabel("Nombre:"));      panelForm.add(txtNom);
-        panelForm.add(new JLabel("Marca:"));       panelForm.add(txtMarca);
-        panelForm.add(new JLabel("Categoría:"));   panelForm.add(cmbCat);
-        panelForm.add(new JLabel("Precio ($):"));  panelForm.add(txtPrecio);
-        panelForm.add(new JLabel("Descuento %:")); panelForm.add(txtDesc);
-        panelForm.add(new JLabel("Stock:"));       panelForm.add(txtStock);
-        panelForm.add(new JLabel("Specs:"));       panelForm.add(txtSpecs);
+        panelForm.add(new JLabel("Código:"));        panelForm.add(txtCod);
+        panelForm.add(new JLabel("Nombre:"));        panelForm.add(txtNom);
+        panelForm.add(new JLabel("Marca:"));         panelForm.add(txtMarca);
+        panelForm.add(new JLabel("Categoría:"));     panelForm.add(cmbCat);
+        panelForm.add(new JLabel("Precio ($):"));    panelForm.add(txtPrecio);
+        panelForm.add(new JLabel("Descuento %:"));   panelForm.add(txtDesc);
+        panelForm.add(new JLabel("Stock:"));         panelForm.add(txtStock);
+        panelForm.add(new JLabel("Specs:"));         panelForm.add(txtSpecs);
         panelForm.add(new JLabel("Imagen (.png):")); panelForm.add(cmbImagen);
 
         JPanel panelBotones = new JPanel(new FlowLayout(FlowLayout.RIGHT, 12, 10));

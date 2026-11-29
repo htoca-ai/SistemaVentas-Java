@@ -7,11 +7,10 @@ public class Producto {
     private String categoria;
     private String especificaciones;
     private double precio;
-    private int descuento; // Porcentaje 0 - 100
+    private int descuento;
     private int stock;
     private String rutaImagen;
 
-    // Constructor completo (Tecnología estilo Alkomprar)
     public Producto(String codigo, String nombre, String marca, String categoria,
                     String especificaciones, double precio, int descuento, int stock, String rutaImagen) {
         this.codigo = codigo;
@@ -25,9 +24,8 @@ public class Producto {
         this.rutaImagen = rutaImagen;
     }
 
-    // Constructor sobrecargado por compatibilidad básica
     public Producto(String codigo, String nombre, double precio, int stock) {
-        this(codigo, nombre, "Genérica", "Accesorios", "Estándar", precio, 0, stock, "/imagenes/default.png");
+        this(codigo, nombre, "Genérica", "Accesorios", "Estándar", precio, 0, stock, "/imagenes/laptop.png");
     }
 
     public double getPrecioFinal() {
@@ -37,7 +35,6 @@ public class Producto {
         return precio;
     }
 
-    // Getters y Setters
     public String getCodigo() { return codigo; }
     public String getNombre() { return nombre; }
     public void setNombre(String nombre) { this.nombre = nombre; }

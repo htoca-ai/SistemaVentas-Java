@@ -18,7 +18,6 @@ public class VentanaTienda extends JFrame {
     private JButton btnCarrito;
     private String categoriaActual = "Todas";
 
-    // Paleta de colores ALKOTECH / Alkomprar
     private final Color NEGRO_HEADER = new Color(17, 17, 17);
     private final Color GRIS_OSCURO = new Color(45, 45, 45);
     private final Color ROJO_MARCA = new Color(225, 0, 0);
@@ -53,7 +52,6 @@ public class VentanaTienda extends JFrame {
     private void construirCabecera() {
         JPanel contenedorNorte = new JPanel(new BorderLayout());
 
-        // 1. Barra Negra Superior (Logo, Buscador, Admin, Carrito)
         JPanel barraNegra = new JPanel(new BorderLayout(15, 10));
         barraNegra.setBackground(NEGRO_HEADER);
         barraNegra.setBorder(new EmptyBorder(12, 20, 12, 20));
@@ -63,7 +61,6 @@ public class VentanaTienda extends JFrame {
         lblLogo.setForeground(AMARILLO_LOGO);
         barraNegra.add(lblLogo, BorderLayout.WEST);
 
-        // Buscador central
         JPanel panelBuscador = new JPanel(new BorderLayout(5, 0));
         panelBuscador.setOpaque(false);
         txtBuscar = new JTextField();
@@ -81,7 +78,6 @@ public class VentanaTienda extends JFrame {
         panelBuscador.add(btnBuscar, BorderLayout.EAST);
         barraNegra.add(panelBuscador, BorderLayout.CENTER);
 
-        // Botones derecha (Admin y Carrito)
         JPanel panelDerecha = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
         panelDerecha.setOpaque(false);
 
@@ -101,7 +97,6 @@ public class VentanaTienda extends JFrame {
         panelDerecha.add(btnCarrito);
         barraNegra.add(panelDerecha, BorderLayout.EAST);
 
-        // 2. Barra Roja de Categorías
         JPanel barraRoja = new JPanel(new FlowLayout(FlowLayout.LEFT, 20, 6));
         barraRoja.setBackground(ROJO_MARCA);
         String[] categorias = {"Todas", "Computadores", "Celulares", "Audio", "Accesorios"};
@@ -202,7 +197,6 @@ public class VentanaTienda extends JFrame {
                 new EmptyBorder(12, 15, 12, 15)
         ));
 
-        // 1. Izquierda: Imagen del producto + Etiqueta Descuento
         JPanel panelImg = new JPanel(new BorderLayout());
         panelImg.setBackground(Color.WHITE);
         panelImg.setPreferredSize(new Dimension(130, 130));
@@ -221,7 +215,6 @@ public class VentanaTienda extends JFrame {
         panelImg.add(lblFoto, BorderLayout.CENTER);
         card.add(panelImg, BorderLayout.WEST);
 
-        // 2. Centro: Título, Marca y Especificaciones Técnicas
         JPanel panelInfo = new JPanel();
         panelInfo.setLayout(new BoxLayout(panelInfo, BoxLayout.Y_AXIS));
         panelInfo.setBackground(Color.WHITE);
@@ -250,7 +243,6 @@ public class VentanaTienda extends JFrame {
         panelInfo.add(lblStock);
         card.add(panelInfo, BorderLayout.CENTER);
 
-        // 3. Derecha: Precio y Botón Agregar al Carrito
         JPanel panelPrecio = new JPanel();
         panelPrecio.setLayout(new BoxLayout(panelPrecio, BoxLayout.Y_AXIS));
         panelPrecio.setBackground(Color.WHITE);
@@ -285,26 +277,36 @@ public class VentanaTienda extends JFrame {
     private void cargarImagenEscalada(String ruta, JLabel destino, int w, int h, String textoRespaldo) {
         try {
             ImageIcon icon = null;
-            String rutaNormalizada = ruta.startsWith("/") ? ruta : "/" + ruta;
+            String nombreArchivo = new File(ruta).getName();
+            String nombreSinExt = nombreArchivo.replaceFirst("[.][^.]+$", "");
+            String[] exts = {".png", ".jpg", ".jpeg", ".webp", ".PNG", ".JPG"};
 
-            // 1. Busca dentro del paquete de recursos (funciona en NetBeans, JAR y GitHub)
-            URL url = getClass().getResource(rutaNormalizada);
-            if (url != null) {
-                icon = new ImageIcon(url);
-            } else {
-                // 2. Respaldo en disco local (funciona en VS Code / terminal desde raíz o src)
-                String rutaRelativa = rutaNormalizada.substring(1); // ej. "imagenes/laptop.png"
-                String[] posiblesRutas = {
-                    rutaRelativa,
-                    "src/" + rutaRelativa,
-                    "SistemaVentas/" + rutaRelativa
+            for (String ext : exts) {
+                URL url = getClass().getResource("/imagenes/" + nombreSinExt + ext);
+                if (url == null) url = getClass().getResource("imagenes/" + nombreSinExt + ext);
+                if (url != null) {
+                    icon = new ImageIcon(url);
+                    break;
+                }
+            }
+
+            if (icon == null) {
+                String baseDir = System.getProperty("user.dir");
+                String[] rutasBase = {
+                    baseDir + "/imagenes/",
+                    baseDir + "/SistemaVentas/imagenes/",
+                    "imagenes/",
+                    "SistemaVentas/imagenes/"
                 };
-                for (String posible : posiblesRutas) {
-                    File archivo = new File(posible);
-                    if (archivo.exists()) {
-                        icon = new ImageIcon(archivo.getAbsolutePath());
-                        break;
+                for (String dir : rutasBase) {
+                    for (String ext : exts) {
+                        File f = new File(dir + nombreSinExt + ext);
+                        if (f.exists()) {
+                            icon = new ImageIcon(f.getAbsolutePath());
+                            break;
+                        }
                     }
+                    if (icon != null) break;
                 }
             }
 

@@ -41,10 +41,14 @@ public class Inventario {
         } catch (Exception e) {
             cargarCatalogoTecnologiaPorDefecto();
         }
+
+        if (productos.isEmpty()) {
+            cargarCatalogoTecnologiaPorDefecto();
+            guardarProductos();
+        }
     }
 
     private void cargarCatalogoTecnologiaPorDefecto() {
-        // <--- IMÁGENES AQUÍ: Asegúrate de colocar estos 5 archivos en la carpeta /imagenes/
         productos.add(new Producto("TEC-01", "Portátil Gamer ASUS TUF F15", "ASUS", "Computadores",
                 "Intel Core i7 • 16GB RAM • 512GB SSD • RTX 4050", 4200000, 15, 8, "/imagenes/laptop.png"));
 
