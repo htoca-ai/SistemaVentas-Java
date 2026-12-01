@@ -53,7 +53,7 @@ public class VentanaAdmin extends JDialog {
         panelForm.add(new JLabel("Precio ($):"));    panelForm.add(txtPrecio);
         panelForm.add(new JLabel("Descuento %:"));   panelForm.add(txtDesc);
         panelForm.add(new JLabel("Stock:"));         panelForm.add(txtStock);
-        panelForm.add(new JLabel("Specs:"));         panelForm.add(txtSpecs);
+        panelForm.add(new JLabel("Especificaciones:"));         panelForm.add(txtSpecs);
         panelForm.add(new JLabel("Imagen (.png):")); panelForm.add(cmbImagen);
 
         JPanel panelBotones = new JPanel(new FlowLayout(FlowLayout.RIGHT, 12, 10));
